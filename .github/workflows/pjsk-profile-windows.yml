@@ -1,0 +1,40 @@
+name: pjsk-profile windows binary
+
+on:
+  push:
+    branches: [ci/pjsk-profile-windows]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.99.0
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup component add llvm-tools --toolchain 1.99.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          toolchain: 1.99.0-x86_64-pc-windows-msvc
+      - name: Build sekai-exporter
+        run: cargo +1.99.0 build --locked --release -p sekai-exporter --features pjsk-profile
+      - name: Strip debug info
+        shell: pwsh
+        run: |
+          $strip = Get-ChildItem "$env:USERPROFILE\.rustup\toolchains\1.99.0-*\lib\rustlib\x86_64-pc-windows-msvc\bin\llvm-strip.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($strip) { & $strip.FullName target\release\sekai-exporter.exe } else { Write-Host "llvm-strip not found; keeping unstripped binary" }
+      - name: Verify version
+        shell: pwsh
+        run: |
+          $version = & target\release\sekai-exporter.exe --version
+          if ($version -ne "sekai-exporter 0.2.6") { throw "unexpected exporter version: $version" }
+          Write-Host $version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sekai-exporter-windows-x86_64
+          path: target/release/sekai-exporter.exe
+          if-no-files-found: error
