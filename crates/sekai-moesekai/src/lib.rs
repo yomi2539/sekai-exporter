@@ -6,6 +6,8 @@ pub mod costume;
 pub mod episode;
 #[cfg(any(feature = "episode", feature = "virtual-live"))]
 mod graph;
+#[cfg(feature = "pjsk-profile")]
+pub mod pjsk_profile;
 pub mod roots;
 #[cfg(feature = "scenario")]
 pub mod scenario;

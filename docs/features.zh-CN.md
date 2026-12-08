@@ -40,8 +40,11 @@
 | `episode` | 剧情的一话：一条数据表记录，以及其所引用的全部已解析资产 |
 | `virtual-live` | 虚拟演唱会的[剧本](spec/virtual-live-script.zh-CN.md)与[时间轴](spec/virtual-live-timeline.zh-CN.md) |
 | `costume` | 供 3D 浏览的服装部件、动作与组合，见[服装形式](spec/costume.zh-CN.md) |
+| `pjsk-profile` | 补充原生 PJSK 组件、renderer、头饰与 shader 元数据，见 [profile 形式](spec/pjsk-profile.zh-CN.md) |
 
 `costume` 产出 `costume-model` 与 `costume-motion` 两种形式，并由游戏数据表产出 `costume-role` 形式（每个角色在每个单元一份，含其可穿戴的全部部件）和 `costume` 形式（每套服装的各个造型）。
+
+`pjsk-profile` 独立于 `costume`，不属于 default preset，包含于 `full`。默认构建加 `--features pjsk-profile` 后，在标准服装资产旁输出 `profile` JSON 成员。区服/版本/bundle 摘要与角色上下文由原生资源适配层提供，转换器不推断这些值。此形式不改变现有服装输出及其版本。
 
 [storage 视图](publishing.zh-CN.md#storage-视图)是视图而非转换器，不写出任何资产。不含 `storage-view` 的构建不发布 storage 视图，并且不会以 `not_compiled` 报告任何资产。
 

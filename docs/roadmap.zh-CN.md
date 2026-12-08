@@ -91,6 +91,7 @@
 | 形式 | 状态 | 说明 |
 |---|---|---|
 | `costume-model` | 已完成 | [服装](spec/costume.zh-CN.md#costume-model) |
+| `pjsk-profile`：原生 PJSK 补充元数据 | 部分完成 | [原生 profile](spec/pjsk-profile.zh-CN.md)；合成元数据已覆盖，来源、角色上下文与真实运行时对照仍由原生适配层完成 |
 | `costume-motion` | 已完成 | [服装](spec/costume.zh-CN.md#costume-motion) |
 | `costume-role`：某个组合的某个角色能穿的全部部件 | 已完成 | [服装](spec/costume.zh-CN.md#costume-role) |
 | `costume`：每套服装的各个造型 | 已完成 | [服装](spec/costume.zh-CN.md#costume) |

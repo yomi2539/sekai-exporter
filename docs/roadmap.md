@@ -91,6 +91,7 @@ This page lists every part of the exporter with its state, so that anyone can se
 | Form | State | Notes |
 |---|---|---|
 | `costume-model` | Done | [Costumes](spec/costume.md#costume-model) |
+| `pjsk-profile`: native PJSK supplemental metadata | Partial | [Native profile](spec/pjsk-profile.md); synthetic metadata coverage; provenance, character context and real runtime comparison remain with the native adapter |
 | `costume-motion` | Done | [Costumes](spec/costume.md#costume-motion) |
 | `costume-role`: every part a character of a unit can wear | Done | [Costumes](spec/costume.md#costume-role) |
 | `costume`: the looks of each costume | Done | [Costumes](spec/costume.md#costume) |

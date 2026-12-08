@@ -180,6 +180,20 @@ fn costume() -> Vec<Box<dyn Converter>> {
     ]
 }
 
+#[cfg(feature = "pjsk-profile")]
+fn pjsk_profile() -> Vec<Box<dyn Converter>> {
+    vec![Box::new(sekai_moesekai::pjsk_profile::PjskProfile)]
+}
+
+#[cfg(not(feature = "pjsk-profile"))]
+fn pjsk_profile() -> Vec<Box<dyn Converter>> {
+    use sekai_convert::roots::Absent;
+    vec![Absent::boxed(
+        "pjsk-profile",
+        sekai_moesekai::roots::costume_model,
+    )]
+}
+
 #[cfg(not(feature = "costume"))]
 fn costume() -> Vec<Box<dyn Converter>> {
     use sekai_convert::roots::Absent;
@@ -203,6 +217,7 @@ pub(crate) fn converters(hca_key: Option<u64>) -> Vec<Box<dyn Converter>> {
         virtual_live(),
         story_data(),
         costume(),
+        pjsk_profile(),
     ]
     .into_iter()
     .flatten()

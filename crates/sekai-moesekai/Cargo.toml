@@ -39,6 +39,12 @@ costume = [
     "dep:serde",
     "dep:serde_json",
 ]
+pjsk-profile = [
+    "sekai-convert/model",
+    "dep:sekai-format",
+    "dep:serde",
+    "dep:serde_json",
+]
 storage-view = [
     "sekai-convert/image",
     "sekai-convert/audio",
