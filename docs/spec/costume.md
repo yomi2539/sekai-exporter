@@ -36,7 +36,7 @@ The colour-variation textures of a part, whose names end in `_C` (colour), `_S` 
 
 ### costume-motion
 
-One motion of the costume screen.
+One motion of the costume screen or of the LIVE result screen.
 
 | Role | Content |
 |---|---|
@@ -129,7 +129,7 @@ Other prefabs of these bundles, and the imported model files (`.fbx`) the prefab
 
 ### costume-motion
 
-The root is an `AnimationClip` with a container path of the form `…/character/motion/costume_setting/…/<name>.anim`, compared without regard to case. Its outcomes other than an asset are those of [clip documents](clip-documents.md).
+The root is an `AnimationClip` with a container path of the form `…/character/motion/costume_setting/…/<name>.anim` or `…/model3d/motion/result/…/<name>.anim`, compared without regard to case. Its outcomes other than an asset are those of [clip documents](clip-documents.md).
 
 ### costume-role and costume
 

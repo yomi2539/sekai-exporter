@@ -104,7 +104,7 @@ fn is_listed(component: &Object) -> bool {
     }
 }
 
-/// One motion of the costume screen.
+/// One motion of the costume or LIVE result screen.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CostumeMotion;
 
@@ -114,6 +114,10 @@ impl Converter for CostumeMotion {
     }
 
     fn version(&self) -> u32 {
+        1
+    }
+
+    fn revision(&self) -> u32 {
         1
     }
 

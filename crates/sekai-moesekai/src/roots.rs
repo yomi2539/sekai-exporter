@@ -98,6 +98,8 @@ const COSTUME_PARTS: &[(&str, &str)] = &[
 ];
 /// The directory of the motions of the costume screen.
 const COSTUME_MOTIONS: &str = "/character/motion/costume_setting/";
+/// The directory of the motions of the LIVE result screen.
+const RESULT_MOTIONS: &str = "/model3d/motion/result/";
 
 /// The roots of the `costume-model` form: the prefabs of the parts of a costume.
 pub fn costume_model(object: &ObjectIndex, _script: Option<&str>, paths: &[String]) -> bool {
@@ -115,11 +117,12 @@ fn is_costume_part(path: &str) -> bool {
     })
 }
 
-/// The roots of the `costume-motion` form: the motions of the costume screen.
+/// The roots of the `costume-motion` form: the motions of the costume and LIVE result screens.
 pub fn costume_motion(object: &ObjectIndex, _script: Option<&str>, paths: &[String]) -> bool {
     object.class_id == ANIMATION_CLIP
         && paths.iter().any(|path| {
             let path = path.to_ascii_lowercase();
-            path.contains(COSTUME_MOTIONS) && path.ends_with(".anim")
+            (path.contains(COSTUME_MOTIONS) || path.contains(RESULT_MOTIONS))
+                && path.ends_with(".anim")
         })
 }

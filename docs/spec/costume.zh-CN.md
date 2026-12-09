@@ -36,7 +36,7 @@ Moesekai 的 3D 服装查看器，以游戏服装界面的方式展示角色穿�
 
 ### costume-motion
 
-服装界面中的一个动作。
+服装界面或 LIVE 结算界面中的一个动作。
 
 | 角色 | 内容 |
 |---|---|
@@ -129,7 +129,7 @@ Moesekai 的 3D 服装查看器，以游戏服装界面的方式展示角色穿�
 
 ### costume-motion
 
-根是一个 `AnimationClip`，其容器路径（比较时不区分大小写）形式为 `…/character/motion/costume_setting/…/<name>.anim`。其除资产以外的结果，依照[clip 文档](clip-documents.zh-CN.md)。
+根是一个 `AnimationClip`，其容器路径（比较时不区分大小写）形式为 `…/character/motion/costume_setting/…/<name>.anim` 或 `…/model3d/motion/result/…/<name>.anim`。其除资产以外的结果，依照[clip 文档](clip-documents.zh-CN.md)。
 
 ### costume-role 与 costume
 

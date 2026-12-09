@@ -1122,7 +1122,7 @@ fn index(class_id: i32) -> ObjectIndex {
 }
 
 #[test]
-fn roots_are_the_part_prefabs_and_the_costume_screen_motions() {
+fn roots_are_the_part_prefabs_and_the_costume_and_result_screen_motions() {
     let part = |path: &str| roots::costume_model(&index(1), None, &[path.to_owned()]);
     let base = "assets/sekai/assetbundle/resources/ondemand/live_pv/model";
     assert!(part(&format!("{base}/character/body/21/0001/body.prefab")));
@@ -1148,5 +1148,11 @@ fn roots_are_the_part_prefabs_and_the_costume_screen_motions() {
     assert!(motion(&format!(
         "{motions}/costume_setting/01_00/motion_loop.anim"
     )));
+    assert!(motion(
+        "assets/sekai/assetbundle/resources/startapp/model3d/motion/result/01/motion.anim"
+    ));
     assert!(!motion(&format!("{motions}/live/01_00/motion_loop.anim")));
+    assert!(!motion(
+        "assets/sekai/assetbundle/resources/startapp/model3d/motion/result/01/motion.anim.txt"
+    ));
 }
