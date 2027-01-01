@@ -1,0 +1,98 @@
+name: sekai-exporter PJSK binaries
+
+on:
+  push:
+    branches: [ci/pjsk-profile-artifacts]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+            binary: sekai-exporter
+          - platform: windows-x86_64
+            runner: windows-2022
+            binary: sekai-exporter.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: yomi2539/sekai-exporter
+          ref: e8b62c0dd0abbec4f1d236bd345b4a2ee3fdee36
+          path: sekai-exporter-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: yomi2539/mmp-sekai-plugin
+          ref: c956cf4bf6fd3d45baa5ea966891da7b02e6c36a
+          path: mmp-sekai-plugin
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@1.99.0
+        with:
+          components: llvm-tools
+
+      - name: Build and verify Linux exporter
+        if: runner.os == 'Linux'
+        run: |
+          exporter="$GITHUB_WORKSPACE/sekai-exporter-source"
+          plugin="$GITHUB_WORKSPACE/mmp-sekai-plugin"
+          test "$(git -C "$exporter" rev-parse HEAD)" = "e8b62c0dd0abbec4f1d236bd345b4a2ee3fdee36"
+          git -C "$plugin" config core.autocrlf false
+          git -C "$plugin" checkout --force HEAD
+          git -C "$exporter" apply --whitespace=nowarn "$plugin/tools/sekai-exporter.patch"
+          cargo +1.99.0 build --locked --release -p sekai-exporter --features pjsk-profile \
+            --manifest-path "$exporter/Cargo.toml"
+          binary="$exporter/target/release/sekai-exporter"
+          strip "$binary"
+          python3 "$plugin/tools/sign-exporter-binary.py" "$binary" --repo "$exporter"
+
+      - name: Build and verify Windows exporter
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exporter = Join-Path $env:GITHUB_WORKSPACE 'sekai-exporter-source'
+          $plugin = Join-Path $env:GITHUB_WORKSPACE 'mmp-sekai-plugin'
+          $head = (& git -C $exporter rev-parse HEAD).Trim()
+          if ($head -ne 'e8b62c0dd0abbec4f1d236bd345b4a2ee3fdee36') { throw "Unexpected exporter baseline: $head" }
+          git -C $plugin config core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw "Plugin line-ending configuration failed" }
+          git -C $plugin checkout --force HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Plugin LF checkout failed" }
+          $patch = Join-Path $plugin 'tools/sekai-exporter.patch'
+          git -C $exporter -c core.autocrlf=false apply --whitespace=nowarn $patch
+          if ($LASTEXITCODE -ne 0) { throw "Exporter patch failed" }
+          cargo +1.99.0 build --locked --release -p sekai-exporter --features pjsk-profile `
+            --manifest-path (Join-Path $exporter 'Cargo.toml')
+          if ($LASTEXITCODE -ne 0) { throw "Exporter build failed" }
+          $binary = Join-Path $exporter 'target/release/sekai-exporter.exe'
+          $strip = Get-ChildItem "$env:USERPROFILE\.rustup\toolchains\1.99.0-*\lib\rustlib\x86_64-pc-windows-msvc\bin\llvm-strip.exe" | Select-Object -First 1
+          if (-not $strip) { throw "llvm-strip.exe was not installed with the Rust toolchain" }
+          & $strip.FullName $binary
+          if ($LASTEXITCODE -ne 0) { throw "Exporter strip failed" }
+          python (Join-Path $plugin 'tools/sign-exporter-binary.py') $binary --repo $exporter
+          if ($LASTEXITCODE -ne 0) { throw "Exporter provenance verification failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sekai-exporter-${{ matrix.platform }}
+          path: |
+            sekai-exporter-source/target/release/${{ matrix.binary }}
+            sekai-exporter-source/target/release/${{ matrix.binary }}.provenance.json
+          if-no-files-found: error
+          retention-days: 90
